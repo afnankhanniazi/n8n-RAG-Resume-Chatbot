@@ -1,0 +1,186 @@
+{
+  "name": "Task-1.bot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -880,
+        -128
+      ],
+      "id": "a039c893-6b8a-4da5-87fb-113a6f6dd0e7",
+      "name": "When chat message received",
+      "webhookId": "96422c88-9c95-4b01-85d7-15bd6d75c3d0"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant. You have access to a tool called resume_search. When the user asks about the uploaded PDF, the resume, or the tasks, you MUST use the resume_search tool to find the answer. Do not say you don't have access; always search the tool first."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -672,
+        -128
+      ],
+      "id": "b11b2bd2-d681-4b96-8557-351757a3047c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to find information about the candidate's resume and experience.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "resume-data",
+          "mode": "list",
+          "cachedResultName": "resume-data"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        -128
+      ],
+      "id": "6712b8a5-af64-48b0-a6c6-77c15a3596e5",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "2wldLa2OJGs6Eg4A",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        96
+      ],
+      "id": "534f251e-0748-4a60-8237-58e7bcbf11e9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        80
+      ],
+      "id": "58d3a06e-0519-496f-9a14-0bc1de3f06af",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hDYOlFVJSeMh2x2i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        80
+      ],
+      "id": "2c29e567-a31c-4535-89c9-8ac59f26e235",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "BRFUCDBhEfrSepEx",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2518b189-3ebf-4837-a780-52abebd183c6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "03e6911374932606c04ddedb0919479c4c6ea368f867d9ae13e92179676f6b43"
+  },
+  "id": "FABg1voon8E11omy",
+  "tags": []
+}
